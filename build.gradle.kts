@@ -16,6 +16,10 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
+application {
+    mainClass.set("org.example.Main")
+}
+
 tasks.test {
     useJUnitPlatform()
 }
