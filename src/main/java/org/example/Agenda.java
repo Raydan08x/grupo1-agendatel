@@ -18,22 +18,19 @@ public class Agenda {
     }
 
     public void añadirContacto(Contacto c) {
-        if (c == null) return;
+        if (c == null) throw new IllegalArgumentException("El contacto no puede ser nulo");
 
         if (agendaLlena()) {
-            return; // El mensaje de agenda llena ya se muestra en agendaLlena()
+            throw new IllegalStateException("La agenda está llena. No hay espacio disponible para nuevos contactos.");
         }
 
         if (existeContacto(c)) {
-            System.out.println("No se pudo añadir: El contacto ya existe en la agenda.");
-            return;
+            throw new IllegalArgumentException("El contacto ya existe en la agenda.");
         }
 
-        // Buscar la primera posición libre en el arreglo
         for (int i = 0; i < contactos.length; i++) {
             if (contactos[i] == null) {
                 contactos[i] = c;
-                System.out.println("Contacto añadido exitosamente.");
                 return;
             }
         }
@@ -49,18 +46,12 @@ public class Agenda {
         return false;
     }
 
-    public void listarContactos() {
+    public Contacto[] getContactos() {
         int ocupados = 0;
         for (Contacto c : contactos) {
             if (c != null) ocupados++;
         }
 
-        if (ocupados == 0) {
-            System.out.println("La agenda está vacía.");
-            return;
-        }
-
-        // Crear una copia sin elementos nulos para ordenar
         Contacto[] copia = new Contacto[ocupados];
         int idx = 0;
         for (Contacto c : contactos) {
@@ -69,7 +60,6 @@ public class Agenda {
             }
         }
 
-        // Ordenar alfabéticamente por nombre y luego por apellido
         Arrays.sort(copia, new Comparator<Contacto>() {
             @Override
             public int compare(Contacto c1, Contacto c2) {
@@ -81,34 +71,34 @@ public class Agenda {
             }
         });
 
-        System.out.println("--- LISTA DE CONTACTOS ---");
-        for (Contacto c : copia) {
-            System.out.println(c.getNombre() + " " + c.getApellido() + " - " + c.getTelefono());
-        }
+        return copia;
     }
 
-    public void buscaContacto(String nombre) {
+    public Contacto[] buscarContactos(String nombre) {
         if (nombre == null || nombre.trim().isEmpty()) {
-            System.out.println("Debe ingresar un término de búsqueda válido.");
-            return;
+            return new Contacto[0];
         }
 
         String termino = nombre.trim().toLowerCase();
-        boolean encontrado = false;
-
-        for (Contacto c : contactos) {
-            if (c != null) {
-                String nombreCompleto = (c.getNombre() + " " + c.getApellido()).toLowerCase();
-                if (nombreCompleto.contains(termino)) {
-                    System.out.println("Teléfono de " + c.getNombre() + " " + c.getApellido() + ": " + c.getTelefono());
-                    encontrado = true;
-                }
+        Contacto[] todos = getContactos();
+        
+        int coincidencias = 0;
+        for (Contacto c : todos) {
+            String nombreCompleto = (c.getNombre() + " " + c.getApellido()).toLowerCase();
+            if (nombreCompleto.contains(termino)) {
+                coincidencias++;
             }
         }
-
-        if (!encontrado) {
-            System.out.println("Contacto no encontrado.");
+        
+        Contacto[] resultado = new Contacto[coincidencias];
+        int idx = 0;
+        for (Contacto c : todos) {
+            String nombreCompleto = (c.getNombre() + " " + c.getApellido()).toLowerCase();
+            if (nombreCompleto.contains(termino)) {
+                resultado[idx++] = c;
+            }
         }
+        return resultado;
     }
 
     public boolean eliminarContacto(Contacto c) {
@@ -116,41 +106,32 @@ public class Agenda {
 
         for (int i = 0; i < contactos.length; i++) {
             if (contactos[i] != null && contactos[i].equals(c)) {
-                System.out.println("El contacto " + contactos[i].getNombre() + " " + contactos[i].getApellido() + " ha sido eliminado exitosamente.");
                 contactos[i] = null;
                 return true;
             }
         }
-
-        System.out.println("No se pudo eliminar: El contacto no existe en la agenda.");
         return false;
     }
 
     public void modificarTelefono(String nombre, String apellido, String nuevoTelefono) {
-        if (nombre == null || apellido == null) return;
+        if (nombre == null || apellido == null) throw new IllegalArgumentException("Nombre o apellido nulos.");
 
         for (Contacto c : contactos) {
             if (c != null && c.getNombre().equalsIgnoreCase(nombre.trim()) 
                     && c.getApellido().equalsIgnoreCase(apellido.trim())) {
-                try {
-                    c.setTelefono(nuevoTelefono);
-                    System.out.println("Teléfono modificado exitosamente.");
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Error: " + e.getMessage());
-                }
+                c.setTelefono(nuevoTelefono);
                 return;
             }
         }
-        System.out.println("No se pudo modificar: El contacto no existe.");
+        throw new IllegalArgumentException("El contacto no existe en la agenda.");
     }
 
     public boolean agendaLlena() {
         for (Contacto c : contactos) {
             if (c == null) {
-                return false; // Si hay al menos un espacio nulo, no está llena
+                return false;
             }
         }
-        System.out.println("La agenda está llena. No hay espacio disponible para nuevos contactos.");
         return true;
     }
 
